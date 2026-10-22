@@ -11,12 +11,12 @@ Skills speak in actions ("dispatch a subagent", "create a todo", "read a file").
 | Edit a file (targeted patch) | `patch` |
 | Run a shell command | `terminal` |
 | Search file contents | `search_files` |
-| Find files by name | `terminal` with `find` |
+| Find files by name | `search_files(pattern=..., target="files")` |
 | Fetch a URL / read a webpage | `web_extract(urls=[...])` |
 | Search the web | `web_search(query=...)` |
-| Dispatch a subagent | `delegate_task(goal=..., context=..., toolsets=[...], role="leaf")` |
+| Dispatch a subagent | `delegate_task(tasks=[{"goal": ..., "context": ...}])` |
 | Task tracking | `todo` tool |
-| Invoke a skill | `skill_view("skill-name")` |
+| Invoke a skill | `skill_view("superpowers:<skill-name>")` |
 
 ## Instructions file
 
@@ -25,11 +25,12 @@ When a skill mentions "your instructions file," on Hermes Agent this is **`AGENT
 ## Invoking a skill
 
 Hermes Agent has a `skills` toolset with `skill_view` and `skills_list` tools.
-To invoke a superpowers skill, use:
+The plugin registers every superpowers skill under the `superpowers:`
+namespace. To invoke one, use the qualified name:
 
 ```
-skill_view("brainstorming")
-skill_view("test-driven-development")
+skill_view("superpowers:brainstorming")
+skill_view("superpowers:test-driven-development")
 ```
 
 If `skill_view` cannot find a superpowers skill (it may not appear in the catalog
@@ -43,13 +44,17 @@ This fallback is the same mechanism used by other harnesses without native skill
 
 ## Subagent dispatch
 
-Use `delegate_task` to spawn isolated subagents for parallel or sequential workstreams:
+Use `delegate_task` to spawn isolated subagents for parallel or sequential
+workstreams. The model-facing schema takes a `tasks` array — one entry per
+subagent, each with its own `goal` and `context`:
 
 ```
-delegate_task(goal="...", context="...", toolsets=[...], role="leaf")
+delegate_task(tasks=[{"goal": "...", "context": "..."}])
 ```
 
-If `delegate_task` is unavailable, do the work inline rather than inventing tool calls.
+There is no model-facing `toolsets` or `role` argument; children inherit the
+parent's toolsets. If `delegate_task` is unavailable, do the work inline rather
+than inventing tool calls.
 
 ## Task tracking
 
