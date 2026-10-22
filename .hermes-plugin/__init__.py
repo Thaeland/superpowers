@@ -69,6 +69,20 @@ def _build_bootstrap(skills_dir: str) -> str:
     with open(tools_path, encoding="utf-8") as f:
         tool_mapping = f.read().strip()
 
+    # Hermes-local overlay: the code-fix gates the stock skills do not carry.
+    # Unlike the core files above, a missing overlay must NOT take the plugin
+    # down: register() raising makes Hermes silently disable the whole plugin,
+    # and this file is fork-local — a skills/ tree re-synced from upstream
+    # would otherwise kill the bootstrap and every skill registration.
+    gates_path = os.path.join(
+        skills_dir, "using-superpowers", "references", "hermes-gates.md"
+    )
+    try:
+        with open(gates_path, encoding="utf-8") as f:
+            gates = f.read().strip()
+    except OSError:
+        gates = ""
+
     return (
         f"<EXTREMELY_IMPORTANT>\n"
         f"{BOOTSTRAP_MARKER}\n\n"
@@ -86,7 +100,8 @@ def _build_bootstrap(skills_dir: str) -> str:
         f'`read_file("{skills_dir}/skill-name/SKILL.md")`\n\n'
         f"The superpowers skills directory is: `{skills_dir}`\n\n"
         f"{tool_mapping}\n"
-        f"</EXTREMELY_IMPORTANT>"
+        + (f"\n{gates}\n" if gates else "")
+        + f"</EXTREMELY_IMPORTANT>"
     )
 
 
