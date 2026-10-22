@@ -15,12 +15,19 @@ Skills speak in actions ("dispatch a subagent", "create a todo", "read a file").
 | Fetch a URL / read a webpage | `web_extract(urls=[...])` |
 | Search the web | `web_search(query=...)` |
 | Dispatch a subagent | `delegate_task(tasks=[{"goal": ..., "context": ...}])` |
-| Task tracking | `todo` tool |
+| Task tracking | `todo_list` tool |
 | Invoke a skill | `skill_view("superpowers:<skill-name>")` |
+
+Web and search tools exist only when the current session exposes them. If
+neither is available, do not invent a tool call — use an available fallback or
+report that web access is unavailable.
 
 ## Instructions file
 
-When a skill mentions "your instructions file," on Hermes Agent this is **`AGENTS.md`** in the project directory, or **`SOUL.md`** globally at `~/.hermes/SOUL.md`.
+When a skill mentions "your instructions file," on Hermes Agent this is
+**`AGENTS.md`** in the project directory, or **`SOUL.md`** in the Hermes home
+directory (`HERMES_HOME` if set; otherwise `~/.hermes`, or
+`%LOCALAPPDATA%\hermes` on Windows).
 
 ## Invoking a skill
 
@@ -34,10 +41,11 @@ skill_view("superpowers:test-driven-development")
 ```
 
 If `skill_view` cannot find a superpowers skill (it may not appear in the catalog
-until the plugin fully registers it), fall back to reading the SKILL.md directly:
+until the plugin fully registers it), fall back to reading the SKILL.md directly
+from the skills directory printed at the top of the bootstrap:
 
 ```
-read_file(path="~/.hermes/plugins/superpowers/skills/<skill-name>/SKILL.md")
+read_file(path="<skills directory>/<skill-name>/SKILL.md")
 ```
 
 This fallback is the same mechanism used by other harnesses without native skill loading.
@@ -58,4 +66,4 @@ than inventing tool calls.
 
 ## Task tracking
 
-Use the `todo` tool for task tracking within a session. For multi-agent task boards, use `hermes kanban` CLI if available. Treat older `TodoWrite` references as the task-tracking action.
+Use the `todo_list` tool for task tracking within a session. For multi-agent task boards, use `hermes kanban` CLI if available. Treat older `TodoWrite` references as the task-tracking action.

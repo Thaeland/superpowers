@@ -60,3 +60,25 @@ def test_skill_invocations_are_qualified():
     assert re.search(r'skill_view\(\s*["\']superpowers:[^"\']+["\']', text), (
         "hermes-tools.md must contain at least one qualified skill_view example"
     )
+
+
+def test_no_hardcoded_hermes_home_paths():
+    # Hermes home is HERMES_HOME, ~/.hermes, or %LOCALAPPDATA%\hermes on
+    # Windows; hardcoded paths break non-default installs (issue #2157).
+    text = _text()
+    assert "~/.hermes/SOUL.md" not in text, (
+        "SOUL.md location must be described via HERMES_HOME, not hardcoded"
+    )
+    assert "~/.hermes/plugins/" not in text, (
+        "the SKILL.md fallback must point at the skills directory the "
+        "bootstrap prints, not a hardcoded plugin path"
+    )
+    assert "HERMES_HOME" in text
+
+
+def test_task_tracking_uses_current_tool_name():
+    # Hermes renamed `todo` to `todo_list` (legacy alias still resolves, but
+    # the advertised name should match the current schema).
+    text = _text()
+    assert "`todo_list`" in text
+    assert "`todo` tool" not in text
