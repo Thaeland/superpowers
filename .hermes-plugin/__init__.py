@@ -118,9 +118,18 @@ def register(ctx):
         is_first_turn=None,
         model=None,
         platform=None,
+        parent_session_id=None,
         **kwargs,
     ):
-        if is_first_turn and platform != "subagent":
+        # Automated sessions get no bootstrap: cron jobs run with
+        # platform="cron", delegate_task children with platform="subagent"
+        # and a non-empty parent_session_id (see Hermes
+        # agent/turn_context.py::_collect_pre_llm_call_context). Injecting the
+        # bootstrap there spends the first-turn budget and derails unattended
+        # prompts; subagents are also told to ignore it via SUBAGENT-STOP.
+        if platform in ("cron", "subagent") or parent_session_id:
+            return None
+        if is_first_turn:
             return {"context": bootstrap}
         return None
 
