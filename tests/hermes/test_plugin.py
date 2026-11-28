@@ -98,7 +98,9 @@ class TestBootstrapInjection:
     def test_non_subagent_platforms_receive_bootstrap(self, mock_ctx):
         plugin = _load_plugin()
         plugin.register(mock_ctx)
-        for platform in ("cli", "desktop", "cron", "telegram"):
+        # "cron" is excluded here: this fork's Hermes overlay suppresses the
+        # bootstrap on automated platforms (see test_bootstrap_suppression.py).
+        for platform in ("cli", "desktop", "telegram"):
             result = _fire_pre_llm(
                 mock_ctx, is_first_turn=True, platform=platform
             )
